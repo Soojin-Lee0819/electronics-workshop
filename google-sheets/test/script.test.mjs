@@ -8,6 +8,7 @@ function makeSheet(name) {
     appendRow: (r) => rows.push(r), getLastRow: () => rows.length,
     getRange: (a, b, c, d) => (typeof a === 'string' ? { setDataValidation(){} } : {
       setFontWeight(){ return this; },
+      getValues: () => rows.slice(a - 1, a - 1 + c).map(r => r.slice(b - 1, b - 1 + d)),
       createTextFinder: (t) => ({ matchEntireCell(){ return this; }, matchCase(){ return this; },
         findNext: () => rows.slice(a - 1, a - 1 + c).some(r => String(r[b - 1]).toLowerCase() === t.toLowerCase()) || null }) }),
     setFrozenRows(){} };
@@ -66,4 +67,19 @@ check('co-host email still sent with low quota', sent.length === n + 1);
 const before2 = sent.length; quota = 100; for (const k in cacheStore) delete cacheStore[k];
 ctx.testSignup();
 check('testSignup() adds rows and sends 2 emails', sent.length === before2 + 2);
+// settings tab
+const st = sheets['Settings'];
+check('Settings tab created with defaults', st && st.rows[1][1] === 'soojinmedia@gmail.com, genzbestie@gmail.com', st && st.rows);
+for (const k in cacheStore) delete cacheStore[k]; quota = 100;
+st.rows[2][1] = 'No'; let c0 = sent.length;
+post({ form: 'waitlist', name: 'Quiet', email: 'quiet@x.com' });
+check('waitlist emails off via sheet', sent.length === c0 && sheets['Waitlist'].rows.some(r => r[1] === 'Quiet'));
+post({ form: 'partner', brand: 'Loud Brand', contact_name: 'L', email: 'l@b.co' });
+check('co-host emails still on', sent.length === c0 + 1);
+st.rows[1][1] = 'only@me.com; =BAD, nope'; c0 = sent.length;
+post({ form: 'partner', brand: 'Brand C', contact_name: 'C', email: 'c@b.co' });
+check('recipients read from sheet, junk ignored', sent.at(-1).to === 'only@me.com', sent.at(-1));
+st.rows[1][1] = ''; c0 = sent.length;
+post({ form: 'partner', brand: 'Brand D', contact_name: 'D', email: 'd@b.co' });
+check('empty list = no emails', sent.length === c0);
 console.log(`\n${pass} passed, ${fail} failed`);

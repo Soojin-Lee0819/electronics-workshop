@@ -32,8 +32,10 @@ const BUDGET = { in_kind: 'In-kind only', under_5k: 'Under $5k', '5k_15k': '$5kâ
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const MAX_PER_MINUTE = 30;   // overall flood guard across all visitors
 
-// Who gets an email for every new sign-up. Edit this list anytime.
-const NOTIFY_EMAILS = ['soojinmedia@gmail.com', 'genzbestie@gmail.com'];
+// Email settings live in the sheet's "Settings" tab, so you can change them
+// without touching this code. These are only the defaults used to create that tab.
+const DEFAULT_NOTIFY = 'soojinmedia@gmail.com, genzbestie@gmail.com';
+const SETTINGS_TAB = 'Settings';
 // Free Gmail accounts can send to ~100 recipients/day from scripts. Waitlist
 // emails pause when the quota runs low (rows are still saved); co-host emails
 // keep the last few slots so you never miss a brand.
@@ -113,12 +115,15 @@ function savePartner(d) {
 // Plain-text email (never HTML), so nothing a visitor types can run in your inbox.
 function notify(kind, subject, body, replyTo) {
   try {
-    if (!NOTIFY_EMAILS.length) return;
+    const cfg = readSettings();
+    if (kind === 'waitlist' && !cfg.waitlistOn) return;
+    if (kind === 'partner' && !cfg.partnerOn) return;
+    if (!cfg.emails.length) return;
     const left = MailApp.getRemainingDailyQuota();
-    const need = NOTIFY_EMAILS.length + (kind === 'waitlist' ? KEEP_FOR_PARTNERS : 0);
+    const need = cfg.emails.length + (kind === 'waitlist' ? KEEP_FOR_PARTNERS : 0);
     if (left < need) return; // quota low: row is saved, email skipped
     MailApp.sendEmail({
-      to: NOTIFY_EMAILS.join(','),
+      to: cfg.emails.join(','),
       subject: '[Electronics 101] ' + subject.slice(0, 150),
       body: body,
       replyTo: replyTo,
@@ -127,6 +132,51 @@ function notify(kind, subject, body, replyTo) {
   } catch (err) {
     console.error('Email failed (sign-up was still saved): ' + err);
   }
+}
+
+// ---------- Settings tab ----------
+const SETTING_ROWS = [
+  ['Send emails to', DEFAULT_NOTIFY, 'Comma-separated emails. Leave empty to stop all emails.'],
+  ['Email me for each waitlist sign-up', 'Yes', 'Yes / No'],
+  ['Email me for each co-host / sponsor inquiry', 'Yes', 'Yes / No'],
+];
+
+function settingsSheet() {
+  const ss = spreadsheet();
+  let sh = ss.getSheetByName(SETTINGS_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(SETTINGS_TAB);
+    sh.appendRow(['Setting', 'Value', 'How to use']);
+    SETTING_ROWS.forEach(function (r) { sh.appendRow(r); });
+    sh.getRange(1, 1, 1, 3).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    const yesNo = SpreadsheetApp.newDataValidation().requireValueInList(['Yes', 'No'], true).build();
+    sh.getRange('B3:B4').setDataValidation(yesNo);
+  }
+  return sh;
+}
+
+function readSettings() {
+  const rows = settingsSheet().getRange(2, 1, SETTING_ROWS.length, 2).getValues();
+  const val = function (label) {
+    const r = rows.filter(function (x) { return String(x[0]).trim() === label; })[0];
+    return r ? String(r[1]).trim() : '';
+  };
+  const emails = val(SETTING_ROWS[0][0]).split(/[\s,;]+/)
+    .map(function (e) { return e.trim().toLowerCase(); })
+    .filter(function (e) { return EMAIL_RE.test(e); })
+    .slice(0, 10);
+  return {
+    emails: emails,
+    waitlistOn: !/^no$/i.test(val(SETTING_ROWS[1][0])),
+    partnerOn: !/^no$/i.test(val(SETTING_ROWS[2][0])),
+  };
+}
+
+// Run once from the editor (select setupSettings â–¸ Run) to create the Settings tab.
+function setupSettings() {
+  settingsSheet();
+  console.log('Settings tab ready: ' + JSON.stringify(readSettings()));
 }
 
 function spreadsheet() {
