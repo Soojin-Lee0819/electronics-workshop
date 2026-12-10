@@ -149,8 +149,6 @@ attendForm.addEventListener("submit", (e) => {
   const row = {
     name: clean(f.name.value),
     email: clean(f.email.value)?.toLowerCase(),
-    interests: [...attendForm.querySelectorAll('input[name="interests"]:checked')].map((c) => c.value),
-    notes: clean(f.notes.value),
     source: SOURCE,
   };
   submit(attendForm, "attendees", row, (dupe) => {
@@ -158,8 +156,8 @@ attendForm.addEventListener("submit", (e) => {
     done(
       dupe ? "You're already on the list 💚" : "You're on the list! 🎉",
       dupe
-        ? "Good news — that email is already signed up. We'll be in touch when workshop dates drop."
-        : "Keep an eye on your inbox — we'll send workshop dates as soon as they're locked in."
+        ? "That email is already on the waitlist. We'll be in touch when workshop dates drop."
+        : "Keep an eye on your inbox — we'll email you as soon as workshop dates are set."
     );
   });
 });
@@ -170,7 +168,6 @@ partnerForm.addEventListener("submit", (e) => {
   const f = partnerForm.elements;
   const hasVenue = f.has_venue.value || null;
   const row = {
-    partner_type: f.partner_type.value || null,
     brand: clean(f.brand.value),
     website: clean(f.website.value),
     contact_name: clean(f.contact_name.value),

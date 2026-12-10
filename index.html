@@ -25,29 +25,27 @@
         <span class="title-num">101</span>
         <svg class="swoosh" viewBox="0 0 220 40" aria-hidden="true"><path d="M8 14 C 70 4, 150 4, 212 12 M 22 26 C 80 18, 140 18, 196 24 M 44 35 C 90 30, 130 30, 170 34" /></svg>
       </h1>
-      <p class="tagline" data-tagline>Learn to build with Arduino, sensors &amp; LEDs — from zero. Then come build IRL with us.</p>
-      <div class="leds" aria-hidden="true">
-        <span class="led led-red"></span><span class="led led-yellow"></span><span class="led led-green"></span><span class="led led-red"></span><span class="led led-yellow"></span>
-      </div>
+      <p class="tagline" data-tagline>Learn electronics from zero, then come build with us IRL.</p>
     </header>
 
-    <!-- ───── Step 1: choose a path ───── -->
-    <section id="view-choose" class="card view" aria-labelledby="choose-h">
-      <h2 id="choose-h" class="card-title">How do you want to join?</h2>
+    <!-- ───── Home: photo + two buttons ───── -->
+    <section id="view-choose" class="view home" aria-label="Choose how to join">
+      <figure class="photo">
+        <img src="images/hero.jpg" alt="The two Electronics 101 hosts at a table covered in Arduino boards, breadboards and jumper wires" width="900" height="1225" />
+        <span class="tape" aria-hidden="true"></span>
+      </figure>
       <div class="choices">
         <a class="choice" href="#attend">
-          <span class="choice-emoji" aria-hidden="true">🎟️</span>
           <span class="choice-body">
-            <strong>I want to attend</strong>
-            <span>Get first dibs on workshop spots. Total beginners welcome.</span>
+            <strong>I'm interested in attending a workshop</strong>
+            <span>Join the waitlist — takes 10 seconds</span>
           </span>
           <span class="choice-arrow" aria-hidden="true">→</span>
         </a>
         <a class="choice choice-alt" href="#partner">
-          <span class="choice-emoji" aria-hidden="true">🤝</span>
           <span class="choice-body">
-            <strong>I want to sponsor or host</strong>
-            <span>Brands, tech &amp; AI companies, venues — let's build something together.</span>
+            <strong>I'm interested in co-hosting</strong>
+            <span>Brands, companies &amp; venues</span>
           </span>
           <span class="choice-arrow" aria-hidden="true">→</span>
         </a>
@@ -57,8 +55,8 @@
     <!-- ───── Attend form ───── -->
     <section id="view-attend" class="card view" hidden aria-labelledby="attend-h">
       <a class="back" href="#">← Back</a>
-      <h2 id="attend-h" class="card-title">Save me a spot 🎟️</h2>
-      <p class="card-sub">We'll email you when the next workshop drops. No spam, just solder (metaphorically).</p>
+      <h2 id="attend-h" class="card-title">Join the waitlist 🎟️</h2>
+      <p class="card-sub">We'll email you first when workshop dates drop.</p>
 
       <form id="attend-form" novalidate>
         <div class="field">
@@ -70,50 +68,22 @@
           <input id="a-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="you@email.com" />
         </div>
 
-        <fieldset class="field">
-          <legend>What are you curious about? <span class="opt">optional</span></legend>
-          <div class="chips">
-            <label class="chip"><input type="checkbox" name="interests" value="arduino" /><span>Arduino basics</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="raspberry_pi" /><span>Raspberry Pi</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="leds_lights" /><span>LEDs &amp; lights</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="sensors" /><span>Sensors</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="robotics" /><span>Robotics</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="wearables" /><span>Wearables</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="ai_hardware" /><span>AI + hardware</span></label>
-            <label class="chip"><input type="checkbox" name="interests" value="smart_home" /><span>Smart home / IoT</span></label>
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label for="a-notes">Anything you'd love to build? <span class="opt">optional</span></label>
-          <textarea id="a-notes" name="notes" rows="3" maxlength="1000" placeholder="A plant that texts me when it's thirsty…"></textarea>
-        </div>
-
         <!-- honeypot: humans never see this -->
         <div class="hp" aria-hidden="true"><label>Company website<input type="text" name="company_url" tabindex="-1" autocomplete="off" /></label></div>
 
         <p class="form-error" role="alert" hidden></p>
-        <button class="btn" type="submit"><span>Sign me up</span></button>
+        <button class="btn" type="submit"><span>Join the waitlist</span></button>
         <p class="fine">We'll only email you about Electronics 101 workshops. Unsubscribe anytime.</p>
       </form>
     </section>
 
-    <!-- ───── Sponsor / host form ───── -->
+    <!-- ───── Co-host form ───── -->
     <section id="view-partner" class="card view" hidden aria-labelledby="partner-h">
       <a class="back" href="#">← Back</a>
-      <h2 id="partner-h" class="card-title">Partner with us 🤝</h2>
+      <h2 id="partner-h" class="card-title">Co-host a workshop 🤝</h2>
       <p class="card-sub">Tell us a bit about you. This is just a first conversation starter — we'll reach out to follow up.</p>
 
       <form id="partner-form" novalidate>
-        <fieldset class="field">
-          <legend>I'm interested in…</legend>
-          <div class="seg">
-            <label><input type="radio" name="partner_type" value="sponsor" required /><span>Sponsoring</span></label>
-            <label><input type="radio" name="partner_type" value="host" /><span>Hosting</span></label>
-            <label><input type="radio" name="partner_type" value="both" /><span>Both</span></label>
-          </div>
-        </fieldset>
-
         <div class="grid2">
           <div class="field">
             <label for="p-brand">Brand / company</label>
@@ -179,7 +149,7 @@
         </div>
 
         <div class="field">
-          <label for="p-goals">Why partner with Electronics 101? <span class="opt">optional</span></label>
+          <label for="p-goals">Why co-host with Electronics 101? <span class="opt">optional</span></label>
           <textarea id="p-goals" name="goals" rows="3" maxlength="2000" placeholder="What would make this a win for you?"></textarea>
         </div>
 
@@ -187,7 +157,7 @@
 
         <p class="form-error" role="alert" hidden></p>
         <button class="btn btn-alt" type="submit"><span>Send it over</span></button>
-        <p class="fine">We'll only use this to follow up about a partnership.</p>
+        <p class="fine">We'll only use this to follow up about co-hosting.</p>
       </form>
     </section>
 

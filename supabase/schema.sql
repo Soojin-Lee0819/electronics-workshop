@@ -61,11 +61,11 @@ create unique index if not exists attendees_email_key on public.attendees (lower
 
 alter table public.attendees enable row level security;
 
--- ---------- Sponsors / hosts ----------------------------------------
+-- ---------- Co-hosts (brands, companies, venues) --------------------
 create table if not exists public.partners (
   id               uuid primary key default gen_random_uuid(),
   created_at       timestamptz not null default now(),
-  partner_type     text not null check (partner_type in ('sponsor','host','both')),
+  partner_type     text not null default 'cohost' check (partner_type in ('cohost','sponsor','host','both')),
   brand            text not null check (char_length(btrim(brand)) between 1 and 160),
   contact_name     text not null check (char_length(btrim(contact_name)) between 1 and 120),
   contact_role     text check (char_length(contact_role) <= 120),

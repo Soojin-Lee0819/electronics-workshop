@@ -2,10 +2,12 @@
 
 A simple, mobile-friendly sign-up site for the **Electronics 101** video series. At the end of each video, the call to action links here. Visitors can:
 
-- **🎟️ Attend**: name, email, and (optionally) what they're curious about
-- **🤝 Sponsor or host**: brand, contact, timing, venue, budget, target audience, goals
+- **🎟️ "I'm interested in attending a workshop"**: joins the waitlist with just name + email
+- **🤝 "I'm interested in co-hosting"**: brand, contact, timing, venue, budget, target audience, goals
 
-Sign-ups are saved in **Supabase** (Postgres). Both organizers see them on a private **`/admin`** dashboard, where you can search, export CSVs, and track sponsor/host leads (New → Contacted → In talks → Confirmed).
+To swap or add photos, drop them in `images/` (the home photo is `images/hero.jpg`).
+
+Sign-ups are saved in **Supabase** (Postgres). Both organizers see them on a private **`/admin`** dashboard, where you can search, export CSVs, and track co-host leads (New → Contacted → In talks → Confirmed).
 
 ```
 index.html   public sign-up page          admin.html / admin.js / admin.css   organizer dashboard

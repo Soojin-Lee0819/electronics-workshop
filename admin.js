@@ -13,10 +13,6 @@ if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
 
 const supabase = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
-const INTEREST_LABELS = {
-  arduino: "Arduino", raspberry_pi: "Raspberry Pi", leds_lights: "LEDs", sensors: "Sensors",
-  robotics: "Robotics", wearables: "Wearables", ai_hardware: "AI + hardware", smart_home: "IoT",
-};
 const BUDGET_LABELS = {
   in_kind: "In-kind only", under_5k: "Under $5k", "5k_15k": "$5k–$15k",
   "15k_50k": "$15k–$50k", "50k_plus": "$50k+", not_sure: "Not sure",
@@ -106,15 +102,13 @@ async function loadAttendees() {
 function renderAttendees() {
   const q = $("att-search").value.trim().toLowerCase();
   const rows = attendees.filter((r) =>
-    !q || [r.name, r.email, r.notes, r.source, ...(r.interests || [])].join(" ").toLowerCase().includes(q)
+    !q || [r.name, r.email, r.source].join(" ").toLowerCase().includes(q)
   );
   $("att-rows").replaceChildren(
     ...rows.map((r) =>
       el("tr", {},
         el("td", { textContent: r.name }),
         el("td", {}, el("a", { href: `mailto:${r.email}`, textContent: r.email })),
-        el("td", {}, (r.interests || []).map((i) => el("span", { className: "tag", textContent: INTEREST_LABELS[i] || i }))),
-        el("td", { className: "notes", textContent: r.notes || "" }),
         el("td", { textContent: r.source || "" }),
         el("td", { className: "nowrap", textContent: fmtDate(r.created_at) })
       )
@@ -143,7 +137,7 @@ function renderPartners() {
       node.querySelector(".par-brand").textContent = p.brand;
       node.querySelector(".par-meta").textContent =
         [p.contact_name, p.contact_role, p.email, p.phone].filter(Boolean).join(" · ") + ` · ${fmtDate(p.created_at)}`;
-      node.querySelector(".par-type").textContent = { sponsor: "Sponsor", host: "Host", both: "Sponsor + host" }[p.partner_type];
+      node.querySelector(".par-type").textContent = { cohost: "Co-host", sponsor: "Sponsor", host: "Host", both: "Sponsor + host" }[p.partner_type] || "Co-host";
 
       const fields = [
         ["Website", p.website],
@@ -200,11 +194,11 @@ function download(name, text) {
 }
 const stamp = () => new Date().toISOString().slice(0, 10);
 $("att-csv").addEventListener("click", () =>
-  download(`attendees-${stamp()}.csv`, toCSV(attendees, ["created_at", "name", "email", "interests", "notes", "source"]))
+  download(`attendees-${stamp()}.csv`, toCSV(attendees, ["created_at", "name", "email", "source"]))
 );
 $("par-csv").addEventListener("click", () =>
   download(`partners-${stamp()}.csv`, toCSV(partners, [
-    "created_at", "status", "partner_type", "brand", "contact_name", "contact_role", "email", "phone", "website",
+    "created_at", "status", "brand", "contact_name", "contact_role", "email", "phone", "website",
     "preferred_dates", "has_venue", "venue_details", "budget", "target_audience", "goals", "source", "internal_notes",
   ]))
 );

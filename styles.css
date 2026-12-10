@@ -1,4 +1,5 @@
 /* Electronics 101 — cutting-mat green, breadboard white, LED accents */
+[hidden] { display: none !important; }
 :root {
   --mat: #16784f;
   --mat-dark: #0f5c3c;
@@ -221,3 +222,25 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--m
 .foot { text-align: center; color: rgba(255,255,255,.85); font-size: 13px; padding: 22px 0 6px; }
 .foot p { margin: 6px 0; }
 .socials a { color: #fff; font-weight: 600; margin: 0 8px; }
+
+/* ───── home: photo + two buttons ───── */
+.hero { padding-bottom: 14px; }
+.home { display: grid; gap: 18px; }
+.photo {
+  position: relative; margin: 6px auto 4px; width: min(300px, 74%);
+  background: var(--paper); padding: 10px 10px 34px; border-radius: 6px;
+  box-shadow: var(--shadow); transform: rotate(-2deg);
+}
+.photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 75%; border-radius: 3px; }
+.tape {
+  position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; transform: translateX(-50%) rotate(3deg);
+  background: rgba(255, 200, 61, .78); box-shadow: 0 1px 2px rgba(0,0,0,.15);
+}
+.home .choices { margin-top: 0; }
+.home .choice { min-height: 0; }
+.home .choice-body strong { font-size: 19px; line-height: 1.25; }
+@media (min-width: 560px) {
+  .home .choice { flex-direction: row; align-items: center; min-height: 0; padding: 20px 22px; }
+  .home .choice-arrow { align-self: center; margin-top: 0; }
+  .home .choices { grid-template-columns: 1fr; }
+}
