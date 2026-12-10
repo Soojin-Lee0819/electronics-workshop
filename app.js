@@ -141,7 +141,7 @@ async function submit(form, rpcName, args, onSuccess) {
     return;
   }
   // bots fill the hidden field; pretend it worked
-  if (form.elements.company_url?.value) return onSuccess(false);
+  if (form.elements.e101_trap?.value) return onSuccess(false);
 
   const btn = form.querySelector("button[type=submit]");
   btn.disabled = true;
