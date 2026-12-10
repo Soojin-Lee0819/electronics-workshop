@@ -1,11 +1,11 @@
-# Go live with Google Sheets + Vercel (free, ~15 minutes)
+# Go live with Google Sheets + Cloudflare Pages (free, ~15 minutes)
 
-Sign-ups land in a Google Sheet that only you two can open. The website is hosted for free on Vercel.
+Sign-ups land in a Google Sheet that only you two can open. The website is hosted for free on Cloudflare Pages.
 
 ```
 Visitor fills form  ──►  your Apps Script (write-only)  ──►  Google Sheet (private, shared with 2 organizers)
         ▲
-   Vercel URL (free)
+   Cloudflare Pages URL (free)
 ```
 
 ## 1. Create the sheet (2 min)
@@ -45,13 +45,19 @@ GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfy…/exec",
 ```
 Commit and push to `main`.
 
-## 4. Put it online with Vercel (5 min)
-1. Go to [vercel.com/signup](https://vercel.com/signup) and choose **Continue with GitHub**. The Hobby plan is free.
-2. Click **Add New → Project** and import **electronics-workshop**. If you don't see it, click "Adjust GitHub App Permissions" and allow that repo.
-3. Framework preset: **Other**. Leave the build settings empty. Click **Deploy**.
-4. You get a live URL like **`electronics-workshop.vercel.app`**. 🎉
-   - To change the name: Project → **Settings → Domains**. Edit it to something like `electronics101.vercel.app` if it's available, or add your own domain.
-5. From now on, every push to `main` updates the site automatically within about 30 seconds.
+## 4. Put it online with Cloudflare Pages (free, private repo OK, 5 min)
+Cloudflare Pages deploys a **private** repo whenever **either** organizer pushes, at no cost. Vercel's free plan blocks pushes from a second person on private repos.
+
+1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up). The free plan is enough.
+2. Go to **Workers & Pages → Create → Pages → Import an existing Git repository**. Connect GitHub and allow access to **electronics-workshop**.
+3. Fill in the build settings:
+   - Framework preset: **None**
+   - Build command: *(leave empty)*
+   - Build output directory: **/**
+4. Click **Save and Deploy**. You get a link like **`electronics-workshop.pages.dev`**.
+5. From now on, every push to `main` by either of you goes live in about a minute. Pushes to other branches and pull requests get their own preview link.
+
+Security headers are in `_headers`, which Cloudflare reads automatically. (`vercel.json` does the same job if you ever host on Vercel.)
 
 ## 5. Test it
 1. On your phone, open the URL and join the waitlist. Within a few seconds a row should appear in the **Waitlist** tab.
@@ -60,8 +66,8 @@ Commit and push to `main`.
 
 ## Links for your videos
 ```
-https://YOUR-SITE.vercel.app/?src=tiktok-ep1#attend      ← straight to the waitlist form
-https://YOUR-SITE.vercel.app/?src=ig-launch#partner      ← straight to the co-host form
+https://YOUR-SITE.pages.dev/?src=tiktok-ep1#attend      ← straight to the waitlist form
+https://YOUR-SITE.pages.dev/?src=ig-launch#partner      ← straight to the co-host form
 ```
 The `src` value appears in the **Source** column.
 

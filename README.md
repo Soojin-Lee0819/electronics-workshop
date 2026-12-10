@@ -5,7 +5,7 @@ A simple, mobile-friendly sign-up site for the **Electronics 101** video series.
 - **"I'm interested in attending a workshop"**: joins the waitlist with just name and email
 - **"I'm interested in co-hosting or sponsoring"**: brand, contact, timing, venue, budget, audience, goals
 
-Sign-ups are saved to a **private Google Sheet** shared only between the two organizers, and the site is hosted free on **Vercel**.
+Sign-ups are saved to a **private Google Sheet** shared only between the two organizers, and the site is hosted free on **Cloudflare Pages** (works with a private repo, and both organizers' pushes deploy automatically).
 
 👉 **To go live, follow [`google-sheets/SETUP.md`](google-sheets/SETUP.md)** (about 15 minutes, $0).
 
