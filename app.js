@@ -3,13 +3,20 @@ const cfg = window.SITE_CONFIG || {};
 const DEMO = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
 
 let supabasePromise = null;
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = resolve; s.onerror = reject;
+    document.head.append(s);
+  });
+}
+// supabase-js is bundled in /vendor (no third-party CDN at runtime)
 function getClient() {
   if (DEMO) return null;
-  supabasePromise ??= import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(
-    ({ createClient }) =>
-      createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      })
+  supabasePromise ??= loadScript("vendor/supabase-2.120.0.js").then(() =>
+    window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
   );
   return supabasePromise;
 }
@@ -115,7 +122,7 @@ function done(title, body) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-async function submit(form, table, row, onSuccess) {
+async function submit(form, rpcName, args, onSuccess) {
   setError(form, "");
   const bad = validate(form);
   if (bad) {
@@ -131,20 +138,23 @@ async function submit(form, table, row, onSuccess) {
   btn.disabled = true;
   try {
     if (DEMO) {
-      console.info(`[demo mode] would insert into ${table}:`, row);
+      console.info(`[demo mode] would call ${rpcName}:`, args);
       await new Promise((r) => setTimeout(r, 500));
       return onSuccess(false);
     }
     const supabase = await getClient();
-    // insert only — the public key can't read rows back, by design
-    const { error } = await supabase.from(table).insert(row);
+    // The public key can only call these two functions — it can't read or touch the tables.
+    const { data, error } = await supabase.rpc(rpcName, args);
     if (error) {
-      if (error.code === "23505") return onSuccess(true); // already signed up
-      console.error(error);
+      if (/rate_limited/.test(error.message)) {
+        setError(form, "Too many tries from this network. Please wait a few minutes and try again.");
+        return;
+      }
       throw error;
     }
-    onSuccess(false);
-  } catch {
+    onSuccess(data === "duplicate");
+  } catch (e) {
+    console.error(e);
     setError(form, "Hmm, that didn't go through. Check your connection and try again?");
   } finally {
     btn.disabled = false;
@@ -156,12 +166,12 @@ const attendForm = document.getElementById("attend-form");
 attendForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = attendForm.elements;
-  const row = {
-    name: clean(f.name.value),
-    email: clean(f.email.value)?.toLowerCase(),
-    source: SOURCE,
+  const args = {
+    p_name: clean(f.name.value),
+    p_email: clean(f.email.value)?.toLowerCase(),
+    p_source: SOURCE,
   };
-  submit(attendForm, "attendees", row, (dupe) => {
+  submit(attendForm, "join_waitlist", args, (dupe) => {
     attendForm.reset();
     done(
       dupe ? "You're already signed up 💚" : "You're all set! 🎉",
@@ -177,22 +187,22 @@ partnerForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = partnerForm.elements;
   const hasVenue = f.has_venue.value || null;
-  const row = {
-    brand: clean(f.brand.value),
-    website: clean(f.website.value),
-    contact_name: clean(f.contact_name.value),
-    contact_role: clean(f.contact_role.value),
-    email: clean(f.email.value)?.toLowerCase(),
-    phone: clean(f.phone.value),
-    preferred_dates: clean(f.preferred_dates.value),
-    has_venue: hasVenue,
-    venue_details: hasVenue === "yes" ? clean(f.venue_details.value) : null,
-    budget: f.budget.value || null,
-    target_audience: clean(f.target_audience.value),
-    goals: clean(f.goals.value),
-    source: SOURCE,
+  const args = {
+    p_brand: clean(f.brand.value),
+    p_website: clean(f.website.value),
+    p_contact_name: clean(f.contact_name.value),
+    p_contact_role: clean(f.contact_role.value),
+    p_email: clean(f.email.value)?.toLowerCase(),
+    p_phone: clean(f.phone.value),
+    p_preferred_dates: clean(f.preferred_dates.value),
+    p_has_venue: hasVenue,
+    p_venue_details: hasVenue === "yes" ? clean(f.venue_details.value) : null,
+    p_budget: f.budget.value || null,
+    p_target_audience: clean(f.target_audience.value),
+    p_goals: clean(f.goals.value),
+    p_source: SOURCE,
   };
-  submit(partnerForm, "partners", row, () => {
+  submit(partnerForm, "submit_partner", args, () => {
     partnerForm.reset();
     venueField.hidden = true;
     done(

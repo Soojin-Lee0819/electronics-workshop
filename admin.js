@@ -1,11 +1,13 @@
 // Electronics 101 — organizer dashboard (only emails in public.organizers can see data)
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+// supabase-js is bundled in /vendor and loaded by admin.html (window.supabase)
+const { createClient } = window.supabase;
 
 const cfg = window.SITE_CONFIG || {};
 const $ = (id) => document.getElementById(id);
 
 if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
   $("login").hidden = false;
+  $("login-note").hidden = false;
   $("login-note").textContent = "Add your Supabase URL and anon key in config.js first.";
   $("login-form").querySelector("button").disabled = true;
   throw new Error("Supabase not configured");
@@ -62,21 +64,69 @@ $("signout").addEventListener("click", async () => {
 
 async function boot() {
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) { $("login").hidden = false; return; }
+  if (!session) { show("login"); return; }
   $("signout").hidden = false;
 
-  const { data: ok, error } = await supabase.rpc("is_organizer");
-  if (error || !ok) { $("denied").hidden = false; return; }
+  // 1) Is this email on the organizer list?
+  const { data: listed, error } = await supabase.rpc("am_i_organizer");
+  if (error || !listed) { show("denied"); return; }
 
-  $("dash").hidden = false;
+  // 2) Second factor: data is only readable at "aal2" (enforced in the database too)
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== "aal2") { await startMfa(); return; }
+
+  show("dash");
   await Promise.all([loadAttendees(), loadPartners()]);
 }
 
-supabase.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_IN" && $("dash").hidden && $("denied").hidden) {
-    $("login").hidden = true;
-    boot();
+function show(id) {
+  ["login", "mfa", "denied", "dash"].forEach((k) => ($(k).hidden = k !== id));
+}
+
+let mfaFactorId = null;
+async function startMfa() {
+  show("mfa");
+  const { data: factors } = await supabase.auth.mfa.listFactors();
+  const verified = factors?.totp?.find((f) => f.status === "verified");
+  if (verified) {
+    mfaFactorId = verified.id;
+    $("mfa-enroll").hidden = true;
+    $("mfa-verify-note").hidden = false;
+  } else {
+    // clear half-finished setups, then enroll a new authenticator
+    for (const f of factors?.all || []) {
+      if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+    }
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Electronics 101 admin" });
+    if (error) { setMfaError("Couldn't start 2-step setup. Is MFA enabled in Supabase → Authentication?"); return; }
+    mfaFactorId = data.id;
+    $("mfa-qr").src = data.totp.qr_code;
+    $("mfa-secret").textContent = data.totp.secret;
+    $("mfa-enroll").hidden = false;
+    $("mfa-verify-note").hidden = true;
   }
+  $("mfa-code").focus();
+}
+function setMfaError(msg) {
+  const box = $("mfa-form").querySelector(".form-error");
+  box.textContent = msg || ""; box.hidden = !msg;
+}
+$("mfa-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  setMfaError("");
+  const code = $("mfa-code").value.trim();
+  if (!/^\d{6}$/.test(code)) { setMfaError("Enter the 6-digit code."); return; }
+  const btn = e.target.querySelector("button");
+  btn.disabled = true;
+  const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: mfaFactorId, code });
+  btn.disabled = false;
+  if (error) { setMfaError("That code didn't work. Codes refresh every 30 seconds — try the current one."); return; }
+  $("mfa-code").value = "";
+  boot();
+});
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_IN" && !$("login").hidden) boot();
 });
 
 // ── tabs ────────────────────────────────────────────────────

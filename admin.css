@@ -46,3 +46,7 @@ table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
 .par-actions .grow { flex: 1; min-width: 220px; }
 .par-actions select, .par-actions textarea { padding: 9px 12px; font-size: 15px; }
 .par-actions select { padding-right: 36px; }
+
+.mfa-qr { display: block; width: 180px; height: 180px; margin: 4px auto 10px; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--line); }
+#mfa, #login, #denied { max-width: 460px; margin: 30px auto; }
+code { font-size: 13px; word-break: break-all; background: #efede6; padding: 2px 6px; border-radius: 6px; }

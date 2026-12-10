@@ -13,7 +13,7 @@ window.SITE_CONFIG = {
   SUPABASE_ANON_KEY: "",
 
   SERIES_NAME: "Electronics 101",
-  TAGLINE: "Learn electronics from zero, then come build with us IRL.",
+  TAGLINE: "Learn electronics with zero experience! Come build with us IRL!",
   CITY: "New York City",
 
   // Shown in the footer. Leave a value empty to hide that link.

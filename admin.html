@@ -32,6 +32,24 @@
       </form>
     </section>
 
+    <section id="mfa" class="card" hidden>
+      <h2 class="card-title">Two-step verification 🔐</h2>
+      <div id="mfa-enroll" hidden>
+        <p class="card-sub">One-time setup: scan this with an authenticator app (Google Authenticator, 1Password, Authy…). After this, you'll just type the 6-digit code each time you log in.</p>
+        <img id="mfa-qr" class="mfa-qr" alt="QR code for your authenticator app" width="180" height="180" />
+        <p class="fine">Can't scan? Enter this key manually: <code id="mfa-secret"></code></p>
+      </div>
+      <p class="card-sub" id="mfa-verify-note" hidden>Enter the 6-digit code from your authenticator app.</p>
+      <form id="mfa-form">
+        <div class="field">
+          <label for="mfa-code">6-digit code</label>
+          <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required />
+        </div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit"><span>Verify</span></button>
+      </form>
+    </section>
+
     <section id="denied" class="card" hidden>
       <h2 class="card-title">No access</h2>
       <p class="card-sub">You're signed in, but this email isn't on the organizer list. Ask the other organizer to add it in Supabase.</p>
@@ -111,6 +129,7 @@
   </template>
 
   <script src="config.js"></script>
+  <script src="vendor/supabase-2.120.0.js"></script>
   <script type="module" src="admin.js"></script>
 </body>
 </html>
