@@ -1,6 +1,8 @@
 // Electronics 101 — public sign-up page
 const cfg = window.SITE_CONFIG || {};
-const DEMO = !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY;
+const USE_SHEETS = /^https:\/\/script\.google\.com\//.test(cfg.GOOGLE_SCRIPT_URL || "");
+const USE_SUPABASE = !USE_SHEETS && !!cfg.SUPABASE_URL && !!cfg.SUPABASE_ANON_KEY;
+const DEMO = !USE_SHEETS && !USE_SUPABASE;
 
 let supabasePromise = null;
 function loadScript(src) {
@@ -122,6 +124,13 @@ function done(title, body) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// Same fields for Google Sheets, minus the "p_" prefixes used by Supabase.
+function toSheetPayload(rpcName, args) {
+  const out = { form: rpcName === "join_waitlist" ? "waitlist" : "partner" };
+  for (const [k, v] of Object.entries(args)) out[k.replace(/^p_/, "")] = v;
+  return out;
+}
+
 async function submit(form, rpcName, args, onSuccess) {
   setError(form, "");
   const bad = validate(form);
@@ -142,20 +151,34 @@ async function submit(form, rpcName, args, onSuccess) {
       await new Promise((r) => setTimeout(r, 500));
       return onSuccess(false);
     }
-    const supabase = await getClient();
-    // The public key can only call these two functions — it can't read or touch the tables.
-    const { data, error } = await supabase.rpc(rpcName, args);
-    if (error) {
-      if (/rate_limited/.test(error.message)) {
-        setError(form, "Too many tries from this network. Please wait a few minutes and try again.");
-        return;
+    let data;
+    if (USE_SHEETS) {
+      // text/plain keeps this a "simple" request that Google Apps Script accepts
+      const res = await fetch(cfg.GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(toSheetPayload(rpcName, args)),
+      });
+      const out = await res.json();
+      if (out.result === "rate_limited") throw Object.assign(new Error("rate_limited"), { rate: true });
+      if (out.result !== "ok" && out.result !== "duplicate") throw new Error(out.message || "save failed");
+      data = out.result;
+    } else {
+      const supabase = await getClient();
+      // The public key can only call these two functions — it can't read or touch the tables.
+      const res = await supabase.rpc(rpcName, args);
+      if (res.error) {
+        if (/rate_limited/.test(res.error.message)) throw Object.assign(res.error, { rate: true });
+        throw res.error;
       }
-      throw error;
+      data = res.data;
     }
     onSuccess(data === "duplicate");
   } catch (e) {
     console.error(e);
-    setError(form, "Hmm, that didn't go through. Check your connection and try again?");
+    setError(form, e.rate
+      ? "Lots of sign-ups right now! Please wait a minute and try again."
+      : "Hmm, that didn't go through. Check your connection and try again?");
   } finally {
     btn.disabled = false;
   }

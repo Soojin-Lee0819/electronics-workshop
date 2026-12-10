@@ -1,14 +1,16 @@
 // ─────────────────────────────────────────────────────────────
 //  Site settings — the only file you need to edit.
 //
-//  SUPABASE_URL / SUPABASE_ANON_KEY: Supabase → Project Settings → API.
-//  The anon (publishable) key is SAFE to put here: the database only
-//  lets it insert sign-ups (see supabase/schema.sql). Never put the
-//  service_role / secret key in this repo.
-//
-//  Leave them empty to run in demo mode (forms work, nothing is saved).
+//  Leave the backend settings empty to run in demo mode
+//  (forms work, nothing is saved).
 // ─────────────────────────────────────────────────────────────
 window.SITE_CONFIG = {
+  // ── Where sign-ups go. Fill in ONE of these. ──
+  // Google Sheet (recommended, free): paste your Apps Script web-app URL.
+  // Setup: google-sheets/SETUP.md
+  GOOGLE_SCRIPT_URL: "",
+
+  // Or Supabase (optional alternative): see README → "Option B".
   SUPABASE_URL: "",
   SUPABASE_ANON_KEY: "",
 

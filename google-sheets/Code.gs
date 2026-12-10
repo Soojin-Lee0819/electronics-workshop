@@ -1,0 +1,126 @@
+/**
+ * Electronics 101 — sign-ups → Google Sheet
+ *
+ * Paste this into the sheet's Extensions → Apps Script editor, then
+ * Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
+ * Full steps: google-sheets/SETUP.md
+ *
+ * Visitors can only SEND a sign-up to this script. They can't read the sheet:
+ * only people you share the sheet with (the two organizers) can see it.
+ */
+
+const TABS = {
+  waitlist: {
+    name: 'Waitlist',
+    columns: ['Signed up', 'Name', 'Email', 'Source'],
+  },
+  partner: {
+    name: 'Co-hosts & sponsors',
+    columns: ['Submitted', 'Status', 'Brand / company', 'Website', 'Contact name', 'Role', 'Email', 'Phone',
+              'When', 'Has venue', 'Venue details', 'Budget', 'Target audience', 'Why partner', 'Source', 'Our notes'],
+  },
+};
+
+const STATUS_OPTIONS = ['New', 'Contacted', 'In talks', 'Confirmed', 'Declined'];
+const VENUE = { yes: 'Yes', no: 'No', not_sure: 'Not sure' };
+const BUDGET = { in_kind: 'In-kind only', under_5k: 'Under $5k', '5k_15k': '$5k–$15k',
+                 '15k_50k': '$15k–$50k', '50k_plus': '$50k+', not_sure: 'Not sure' };
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const MAX_PER_MINUTE = 30;   // overall flood guard across all visitors
+
+function doPost(e) {
+  let data;
+  try { data = JSON.parse(e.postData.contents); } catch (err) { return reply('error', 'Bad request'); }
+
+  // Honeypot: bots fill the hidden field. Pretend it worked, save nothing.
+  if (data.company_url) return reply('ok');
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return reply('error', 'Busy, try again');
+  try {
+    if (!underFloodLimit()) return reply('rate_limited');
+    if (data.form === 'waitlist') return saveWaitlist(data);
+    if (data.form === 'partner') return savePartner(data);
+    return reply('error', 'Unknown form');
+  } catch (err) {
+    console.error(err);
+    return reply('error', 'Something went wrong');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput('Electronics 101 sign-up endpoint is running.');
+}
+
+function saveWaitlist(d) {
+  const name = text(d.name, 120);
+  const email = text(d.email, 254).toLowerCase();
+  if (!name || !EMAIL_RE.test(email)) return reply('error', 'Name and a valid email are required');
+
+  const sheet = tab('waitlist');
+  if (sheet.getLastRow() > 1) {
+    const found = sheet.getRange(2, 3, sheet.getLastRow() - 1, 1)
+      .createTextFinder(email).matchEntireCell(true).matchCase(false).findNext();
+    if (found) return reply('duplicate');
+  }
+  sheet.appendRow([new Date(), safe(name), safe(email), safe(text(d.source, 100))]);
+  return reply('ok');
+}
+
+function savePartner(d) {
+  const brand = text(d.brand, 160);
+  const contact = text(d.contact_name, 120);
+  const email = text(d.email, 254).toLowerCase();
+  if (!brand || !contact || !EMAIL_RE.test(email)) return reply('error', 'Brand, name and a valid email are required');
+
+  tab('partner').appendRow([
+    new Date(), 'New', safe(brand), safe(text(d.website, 300)), safe(contact), safe(text(d.contact_role, 120)),
+    safe(email), safe(text(d.phone, 40)), safe(text(d.preferred_dates, 300)),
+    VENUE[d.has_venue] || '', safe(text(d.venue_details, 1000)), BUDGET[d.budget] || '',
+    safe(text(d.target_audience, 1000)), safe(text(d.goals, 2000)), safe(text(d.source, 100)), '',
+  ]);
+  return reply('ok');
+}
+
+// ---------- helpers ----------
+function tab(key) {
+  const cfg = TABS[key];
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(cfg.name);
+  if (!sheet) {
+    sheet = ss.insertSheet(cfg.name);
+    sheet.appendRow(cfg.columns);
+    sheet.getRange(1, 1, 1, cfg.columns.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    if (key === 'partner') {
+      const rule = SpreadsheetApp.newDataValidation().requireValueInList(STATUS_OPTIONS, true).build();
+      sheet.getRange('B2:B').setDataValidation(rule);
+    }
+  }
+  return sheet;
+}
+
+function text(v, max) {
+  return String(v == null ? '' : v).trim().slice(0, max);
+}
+
+// Stop spreadsheet formula injection: text starting with = + - @ is stored as plain text.
+function safe(v) {
+  return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+
+function underFloodLimit() {
+  const cache = CacheService.getScriptCache();
+  const key = 'hits-' + Math.floor(Date.now() / 60000);
+  const n = Number(cache.get(key) || 0);
+  if (n >= MAX_PER_MINUTE) return false;
+  cache.put(key, String(n + 1), 120);
+  return true;
+}
+
+function reply(result, message) {
+  return ContentService.createTextOutput(JSON.stringify({ result: result, message: message || '' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}

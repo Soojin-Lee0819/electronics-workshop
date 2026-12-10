@@ -5,9 +5,14 @@ A simple, mobile-friendly sign-up site for the **Electronics 101** video series.
 - **"I'm interested in attending a workshop"**: joins the waitlist with just name and email
 - **"I'm interested in co-hosting or sponsoring"**: brand, contact, timing, venue, budget, audience, goals
 
-Data is stored in **Supabase** (Postgres). The two organizers see everything on a private **`/admin`** dashboard: search, CSV export, and co-host lead tracking (New → Contacted → In talks → Confirmed / Declined).
+Sign-ups are saved to a **private Google Sheet** shared only between the two organizers, and the site is hosted free on **Vercel**.
+
+👉 **To go live, follow [`google-sheets/SETUP.md`](google-sheets/SETUP.md)** (about 15 minutes, $0).
+
+Prefer a real database with per-IP rate limiting and a 2FA admin dashboard? Use **Option B: Supabase** below. The code supports both; whichever you set in `config.js` is used.
 
 ```
+google-sheets/                   Apps Script + setup guide (default backend)
 index.html, app.js, styles.css   public site            admin.html / admin.js / admin.css   organizer dashboard
 config.js                        ← the file you edit    supabase/schema.sql                 database + security
 images/  fonts/  vendor/         photo, fonts, supabase-js (bundled, no CDN)
@@ -18,7 +23,9 @@ No build step: plain HTML, CSS and JS.
 
 ---
 
-## Go live (about 20 minutes)
+## Option B: Supabase instead of Google Sheets (about 20 minutes)
+
+Only needed if you're not using the Google Sheet. Leave `GOOGLE_SCRIPT_URL` empty in `config.js` so the site uses Supabase. Admin dashboard: `/admin.html`.
 
 ### 1. Supabase: database
 1. Go to [supabase.com](https://supabase.com) and create a project (any region near NYC, e.g. `us-east-1`). Save the database password somewhere safe.
