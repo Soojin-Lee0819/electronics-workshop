@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Electronics 101 — In-person workshops</title>
+  <meta name="description" content="Sign up for Electronics 101 in-person workshops: learn Arduino, sensors and LEDs from zero. Brands and venues can apply to sponsor or host." />
+  <meta property="og:title" content="Electronics 101 — come build with us IRL" />
+  <meta property="og:description" content="Free-to-start electronics workshops. Arduino, LEDs, sensors, zero experience needed." />
+  <meta name="theme-color" content="#16784f" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="mat" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <header class="hero">
+      <p class="pill"><span class="led led-red"></span> In-person workshops · <span data-city>New York City</span></p>
+      <h1 class="title">
+        <span class="title-top">Electronics</span>
+        <span class="title-num">101</span>
+        <svg class="swoosh" viewBox="0 0 220 40" aria-hidden="true"><path d="M8 14 C 70 4, 150 4, 212 12 M 22 26 C 80 18, 140 18, 196 24 M 44 35 C 90 30, 130 30, 170 34" /></svg>
+      </h1>
+      <p class="tagline" data-tagline>Learn to build with Arduino, sensors &amp; LEDs — from zero. Then come build IRL with us.</p>
+      <div class="leds" aria-hidden="true">
+        <span class="led led-red"></span><span class="led led-yellow"></span><span class="led led-green"></span><span class="led led-red"></span><span class="led led-yellow"></span>
+      </div>
+    </header>
+
+    <!-- ───── Step 1: choose a path ───── -->
+    <section id="view-choose" class="card view" aria-labelledby="choose-h">
+      <h2 id="choose-h" class="card-title">How do you want to join?</h2>
+      <div class="choices">
+        <a class="choice" href="#attend">
+          <span class="choice-emoji" aria-hidden="true">🎟️</span>
+          <span class="choice-body">
+            <strong>I want to attend</strong>
+            <span>Get first dibs on workshop spots. Total beginners welcome.</span>
+          </span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="choice choice-alt" href="#partner">
+          <span class="choice-emoji" aria-hidden="true">🤝</span>
+          <span class="choice-body">
+            <strong>I want to sponsor or host</strong>
+            <span>Brands, tech &amp; AI companies, venues — let's build something together.</span>
+          </span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ───── Attend form ───── -->
+    <section id="view-attend" class="card view" hidden aria-labelledby="attend-h">
+      <a class="back" href="#">← Back</a>
+      <h2 id="attend-h" class="card-title">Save me a spot 🎟️</h2>
+      <p class="card-sub">We'll email you when the next workshop drops. No spam, just solder (metaphorically).</p>
+
+      <form id="attend-form" novalidate>
+        <div class="field">
+          <label for="a-name">Name</label>
+          <input id="a-name" name="name" type="text" autocomplete="name" maxlength="120" required placeholder="Ada Lovelace" />
+        </div>
+        <div class="field">
+          <label for="a-email">Email</label>
+          <input id="a-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="you@email.com" />
+        </div>
+
+        <fieldset class="field">
+          <legend>What are you curious about? <span class="opt">optional</span></legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="interests" value="arduino" /><span>Arduino basics</span></label>
+            <label class="chip"><input type="checkbox" name="interests" value="raspberry_pi" /><span>Raspberry Pi</span></label>
+            <label class="chip"><input type="checkbox" name="interests" value="leds_lights" /><span>LEDs &amp; lights</span></label>
+            <label class="chip"><input type="checkbox" name="interests" value="sensors" /><span>Sensors</span></label>
+            <label class="chip"><input type="checkbox" name="interests" value="robotics" /><span>Robotics</span></label>
+            <label class="chip"><input type="checkbox" name="interests" value="wearables" /><span>Wearables</span></label>
+            <label class="chip"><input type="checkbox" name="interests" value="ai_hardware" /><span>AI + hardware</span></label>
+            <label class="chip"><input type="checkbox" name="interests" value="smart_home" /><span>Smart home / IoT</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="a-notes">Anything you'd love to build? <span class="opt">optional</span></label>
+          <textarea id="a-notes" name="notes" rows="3" maxlength="1000" placeholder="A plant that texts me when it's thirsty…"></textarea>
+        </div>
+
+        <!-- honeypot: humans never see this -->
+        <div class="hp" aria-hidden="true"><label>Company website<input type="text" name="company_url" tabindex="-1" autocomplete="off" /></label></div>
+
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn" type="submit"><span>Sign me up</span></button>
+        <p class="fine">We'll only email you about Electronics 101 workshops. Unsubscribe anytime.</p>
+      </form>
+    </section>
+
+    <!-- ───── Sponsor / host form ───── -->
+    <section id="view-partner" class="card view" hidden aria-labelledby="partner-h">
+      <a class="back" href="#">← Back</a>
+      <h2 id="partner-h" class="card-title">Partner with us 🤝</h2>
+      <p class="card-sub">Tell us a bit about you. This is just a first conversation starter — we'll reach out to follow up.</p>
+
+      <form id="partner-form" novalidate>
+        <fieldset class="field">
+          <legend>I'm interested in…</legend>
+          <div class="seg">
+            <label><input type="radio" name="partner_type" value="sponsor" required /><span>Sponsoring</span></label>
+            <label><input type="radio" name="partner_type" value="host" /><span>Hosting</span></label>
+            <label><input type="radio" name="partner_type" value="both" /><span>Both</span></label>
+          </div>
+        </fieldset>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="p-brand">Brand / company</label>
+            <input id="p-brand" name="brand" type="text" autocomplete="organization" maxlength="160" required />
+          </div>
+          <div class="field">
+            <label for="p-web">Website or social <span class="opt">optional</span></label>
+            <input id="p-web" name="website" type="text" inputmode="url" maxlength="300" placeholder="yourbrand.com" />
+          </div>
+          <div class="field">
+            <label for="p-name">Your name</label>
+            <input id="p-name" name="contact_name" type="text" autocomplete="name" maxlength="120" required />
+          </div>
+          <div class="field">
+            <label for="p-role">Your role <span class="opt">optional</span></label>
+            <input id="p-role" name="contact_role" type="text" autocomplete="organization-title" maxlength="120" placeholder="Partnerships lead" />
+          </div>
+          <div class="field">
+            <label for="p-email">Work email</label>
+            <input id="p-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required />
+          </div>
+          <div class="field">
+            <label for="p-phone">Phone <span class="opt">optional</span></label>
+            <input id="p-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="p-dates">When are you thinking? <span class="opt">optional</span></label>
+          <input id="p-dates" name="preferred_dates" type="text" maxlength="300" placeholder="e.g. late February, weekday evenings" />
+        </div>
+
+        <fieldset class="field">
+          <legend>Do you have a venue?</legend>
+          <div class="seg">
+            <label><input type="radio" name="has_venue" value="yes" required /><span>Yes</span></label>
+            <label><input type="radio" name="has_venue" value="no" /><span>No</span></label>
+            <label><input type="radio" name="has_venue" value="not_sure" /><span>Not sure</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field" id="venue-details-field" hidden>
+          <label for="p-venue">Tell us about the space <span class="opt">optional</span></label>
+          <textarea id="p-venue" name="venue_details" rows="2" maxlength="1000" placeholder="Neighborhood, capacity, tables, power outlets, AV…"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="p-budget">Budget range</label>
+          <select id="p-budget" name="budget" required>
+            <option value="" disabled selected>Choose one</option>
+            <option value="in_kind">In-kind only (hardware, space, food…)</option>
+            <option value="under_5k">Under $5k</option>
+            <option value="5k_15k">$5k – $15k</option>
+            <option value="15k_50k">$15k – $50k</option>
+            <option value="50k_plus">$50k+</option>
+            <option value="not_sure">Not sure yet</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="p-audience">Who's your target audience? <span class="opt">optional</span></label>
+          <textarea id="p-audience" name="target_audience" rows="2" maxlength="1000" placeholder="e.g. students, women in tech, early-career engineers, creators…"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="p-goals">Why partner with Electronics 101? <span class="opt">optional</span></label>
+          <textarea id="p-goals" name="goals" rows="3" maxlength="2000" placeholder="What would make this a win for you?"></textarea>
+        </div>
+
+        <div class="hp" aria-hidden="true"><label>Company website<input type="text" name="company_url" tabindex="-1" autocomplete="off" /></label></div>
+
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn btn-alt" type="submit"><span>Send it over</span></button>
+        <p class="fine">We'll only use this to follow up about a partnership.</p>
+      </form>
+    </section>
+
+    <!-- ───── Success ───── -->
+    <section id="view-done" class="card view done" hidden aria-live="polite">
+      <div class="done-leds" aria-hidden="true"><span class="led led-red"></span><span class="led led-yellow"></span><span class="led led-green"></span></div>
+      <h2 class="card-title" id="done-title">You're on the list! 🎉</h2>
+      <p class="card-sub" id="done-body">Keep an eye on your inbox — we'll send workshop dates as soon as they're locked in.</p>
+      <a class="btn btn-ghost" href="#">Back to start</a>
+    </section>
+
+    <footer class="foot">
+      <p class="socials" id="socials"></p>
+      <p>Made with breadboards &amp; love in <span data-city>New York City</span>.</p>
+    </footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

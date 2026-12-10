@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Organizer dashboard — Electronics 101</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="mat" aria-hidden="true"></div>
+  <main class="wrap admin-wrap">
+    <header class="admin-head">
+      <h1><span class="marker">Electronics 101</span> organizer dashboard</h1>
+      <button id="signout" class="link-btn" hidden>Sign out</button>
+    </header>
+
+    <!-- login -->
+    <section id="login" class="card" hidden>
+      <h2 class="card-title">Organizer login 🔒</h2>
+      <p class="card-sub">Enter your organizer email and we'll send you a one-time login link.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email" required />
+        </div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn btn-alt" type="submit"><span>Email me a login link</span></button>
+        <p class="fine" id="login-note"></p>
+      </form>
+    </section>
+
+    <section id="denied" class="card" hidden>
+      <h2 class="card-title">No access</h2>
+      <p class="card-sub">You're signed in, but this email isn't on the organizer list. Ask the other organizer to add it in Supabase.</p>
+    </section>
+
+    <!-- dashboard -->
+    <section id="dash" hidden>
+      <div class="stats">
+        <div class="stat"><span id="n-att">0</span><small>attendees</small></div>
+        <div class="stat"><span id="n-week">0</span><small>new this week</small></div>
+        <div class="stat"><span id="n-par">0</span><small>sponsor / host leads</small></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="attendees">Attendees</button>
+        <button role="tab" aria-selected="false" data-tab="partners">Sponsors &amp; hosts</button>
+      </div>
+
+      <div id="tab-attendees" class="card tab-panel">
+        <div class="toolbar">
+          <input id="att-search" type="search" placeholder="Search name, email, interest…" />
+          <button class="small-btn" id="att-csv">Download CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table class="data">
+            <thead><tr><th>Name</th><th>Email</th><th>Interests</th><th>Notes</th><th>Source</th><th>Signed up</th></tr></thead>
+            <tbody id="att-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="att-empty" hidden>No sign-ups yet. Post that video! 📹</p>
+      </div>
+
+      <div id="tab-partners" class="tab-panel" hidden>
+        <div class="toolbar toolbar-light">
+          <select id="par-filter">
+            <option value="">All statuses</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="in_talks">In talks</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="declined">Declined</option>
+          </select>
+          <button class="small-btn" id="par-csv">Download CSV</button>
+        </div>
+        <div id="par-list" class="par-list"></div>
+        <p class="empty empty-light" id="par-empty" hidden>No sponsor or host inquiries yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <template id="par-tpl">
+    <article class="card par">
+      <header class="par-head">
+        <div>
+          <h3 class="par-brand"></h3>
+          <p class="par-meta"></p>
+        </div>
+        <span class="tag par-type"></span>
+      </header>
+      <dl class="par-grid"></dl>
+      <div class="par-actions">
+        <label>Status
+          <select class="par-status">
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="in_talks">In talks</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="declined">Declined</option>
+          </select>
+        </label>
+        <label class="grow">Internal notes (only organizers see this)
+          <textarea class="par-notes" rows="2" maxlength="4000"></textarea>
+        </label>
+        <button class="small-btn par-save">Save</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="config.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
