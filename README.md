@@ -79,6 +79,6 @@ Running it locally: `python3 -m http.server 8000` and open http://localhost:8000
 - The admin login is a passwordless magic link with `shouldCreateUser: false`, and public sign-ups are turned off in Supabase.
 - Form spam: a hidden honeypot field catches basic bots. If spam becomes a problem, add [Cloudflare Turnstile](https://supabase.com/docs/guides/auth/auth-captcha) or a Supabase Edge Function with rate limiting.
 - The dashboard renders all submitted data as text, never as HTML, and CSV export escapes formula injection.
-- Supabase backs up the database daily (Pro plan adds point-in-time recovery). You can also export CSVs any time.
+- Backups: the free Supabase plan does not give you downloadable backups, so use **Download CSV** on `/admin` regularly. Paid plans add automatic daily backups. Also note that free projects pause after about a week with no activity; opening the dashboard wakes them.
 
 **Privacy note:** you're collecting names and emails. Only use them for Electronics 101 updates (that's what the form promises), and delete anyone's data if they ask.
