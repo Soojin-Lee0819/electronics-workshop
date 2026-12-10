@@ -13,9 +13,11 @@ function makeSheet(name) {
     setFrozenRows(){} };
   return s;
 }
+const sent = []; let quota = 100;
 const ctx = {
   console,
-  SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n], insertSheet: n => (sheets[n] = makeSheet(n)) }),
+  MailApp: { getRemainingDailyQuota: () => quota, sendEmail: (m) => { sent.push(m); quota -= m.to.split(',').length; } },
+  SpreadsheetApp: { getActiveSpreadsheet: () => ({ getUrl: () => 'https://docs.google.com/spreadsheets/d/TEST', getSheetByName: n => sheets[n], insertSheet: n => (sheets[n] = makeSheet(n)) }),
     newDataValidation: () => ({ requireValueInList(){ return this; }, build(){ return {}; } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock(){} }) },
   CacheService: { getScriptCache: () => ({ get: k => cacheStore[k], put: (k, v) => (cacheStore[k] = v) }) },
@@ -50,4 +52,15 @@ r = post({ form: 'hack' }); check('unknown form rejected', r.result === 'error')
 let limited = false;
 for (let i = 0; i < 40; i++) { r = post({ form: 'waitlist', name: 'F' + i, email: `f${i}@x.com` }); if (r.result === 'rate_limited') { limited = true; break; } }
 check('flood guard kicks in', limited);
+check('emails sent for sign-ups', sent.length > 0 && sent[0].to === 'soojinmedia@gmail.com,genzbestie@gmail.com', sent[0]);
+check('waitlist email has name, email, reply-to', /Soojin Lee/.test(sent[0].subject) && /soojin@email.com/.test(sent[0].body) && sent[0].replyTo === 'soojin@email.com', sent[0]);
+const pmail = sent.find(m => /co-host/.test(m.subject));
+check('co-host email lists their answers', pmail && /Budget: \$5k/.test(pmail.body) && /Has venue: Yes/.test(pmail.body), pmail);
+check('no email for duplicates or bots', !sent.some(m => /Again|Bot/.test(m.subject)));
+quota = 11; const n = sent.length;
+post({ form: 'waitlist', name: 'Late', email: 'late@x.com' });
+check('waitlist email skipped when quota is low', sent.length === n);
+for (const k in cacheStore) delete cacheStore[k];
+post({ form: 'partner', brand: 'Brand B', contact_name: 'Bo', email: 'bo@b.co' });
+check('co-host email still sent with low quota', sent.length === n + 1);
 console.log(`\n${pass} passed, ${fail} failed`);

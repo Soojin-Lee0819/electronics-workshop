@@ -28,6 +28,13 @@ const BUDGET = { in_kind: 'In-kind only', under_5k: 'Under $5k', '5k_15k': '$5k�
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const MAX_PER_MINUTE = 30;   // overall flood guard across all visitors
 
+// Who gets an email for every new sign-up. Edit this list anytime.
+const NOTIFY_EMAILS = ['soojinmedia@gmail.com', 'genzbestie@gmail.com'];
+// Free Gmail accounts can send to ~100 recipients/day from scripts. Waitlist
+// emails pause when the quota runs low (rows are still saved); co-host emails
+// keep the last few slots so you never miss a brand.
+const KEEP_FOR_PARTNERS = 10;
+
 function doPost(e) {
   let data;
   try { data = JSON.parse(e.postData.contents); } catch (err) { return reply('error', 'Bad request'); }
@@ -66,6 +73,11 @@ function saveWaitlist(d) {
     if (found) return reply('duplicate');
   }
   sheet.appendRow([new Date(), safe(name), safe(email), safe(text(d.source, 100))]);
+  notify('waitlist',
+    'New waitlist sign-up: ' + name,
+    'Name: ' + name + '\nEmail: ' + email + '\nSource: ' + (text(d.source, 100) || '—') +
+    '\n\nTotal on the waitlist: ' + (sheet.getLastRow() - 1) + '\n\nSheet: ' + sheetUrl(),
+    email);
   return reply('ok');
 }
 
@@ -81,7 +93,40 @@ function savePartner(d) {
     VENUE[d.has_venue] || '', safe(text(d.venue_details, 1000)), BUDGET[d.budget] || '',
     safe(text(d.target_audience, 1000)), safe(text(d.goals, 2000)), safe(text(d.source, 100)), '',
   ]);
+  const lines = [
+    ['Brand / company', brand], ['Website', text(d.website, 300)], ['Contact', contact],
+    ['Role', text(d.contact_role, 120)], ['Email', email], ['Phone', text(d.phone, 40)],
+    ['When', text(d.preferred_dates, 300)], ['Has venue', VENUE[d.has_venue] || ''],
+    ['Venue details', text(d.venue_details, 1000)], ['Budget', BUDGET[d.budget] || ''],
+    ['Target audience', text(d.target_audience, 1000)], ['Why partner', text(d.goals, 2000)],
+    ['Source', text(d.source, 100)],
+  ].filter(function (l) { return l[1]; }).map(function (l) { return l[0] + ': ' + l[1]; });
+  notify('partner', '🤝 New co-host / sponsor inquiry: ' + brand,
+    lines.join('\n') + '\n\nReply to this email to answer them directly.\nSheet: ' + sheetUrl(), email);
   return reply('ok');
+}
+
+// Plain-text email (never HTML), so nothing a visitor types can run in your inbox.
+function notify(kind, subject, body, replyTo) {
+  try {
+    if (!NOTIFY_EMAILS.length) return;
+    const left = MailApp.getRemainingDailyQuota();
+    const need = NOTIFY_EMAILS.length + (kind === 'waitlist' ? KEEP_FOR_PARTNERS : 0);
+    if (left < need) return; // quota low: row is saved, email skipped
+    MailApp.sendEmail({
+      to: NOTIFY_EMAILS.join(','),
+      subject: '[Electronics 101] ' + subject.slice(0, 150),
+      body: body,
+      replyTo: replyTo,
+      name: 'Electronics 101 sign-ups',
+    });
+  } catch (err) {
+    console.error('Email failed (sign-up was still saved): ' + err);
+  }
+}
+
+function sheetUrl() {
+  return SpreadsheetApp.getActiveSpreadsheet().getUrl();
 }
 
 // ---------- helpers ----------

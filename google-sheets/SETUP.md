@@ -23,7 +23,15 @@ Visitor fills form  ──►  your Apps Script (write-only)  ──►  Google 
    - Google will warn "Google hasn't verified this app". That's normal for your own script: click **Advanced → Go to … (unsafe) → Allow**.
 5. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfy…/exec`.
 
+Google will list two permissions: *see and edit this spreadsheet* and *send email as you*. The second one is for the sign-up notifications.
+
 The **Waitlist** and **Co-hosts & sponsors** tabs are created automatically on the first sign-up.
+
+### Email notifications
+Every new sign-up emails **soojinmedia@gmail.com** and **genzbestie@gmail.com**. Edit `NOTIFY_EMAILS` at the top of the script to change who gets them.
+- **Co-host emails** list all of the brand's answers. Hit **Reply** to answer the brand directly.
+- **Waitlist emails** show the name, email, source and the running total.
+- **Daily limit:** free Gmail lets scripts email about 100 recipients a day. That's about 50 sign-ups when notifying two people. If a video goes viral, waitlist emails pause for the day; sign-ups are **still saved** in the sheet. The last few emails of the day are kept for co-host inquiries.
 
 ## 3. Connect the site (1 min)
 Open `config.js` in the repo and paste the URL:
