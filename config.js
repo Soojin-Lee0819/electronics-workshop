@@ -22,5 +22,8 @@ window.SITE_CONFIG = {
     instagram: "",   // e.g. "https://www.instagram.com/yourhandle"
     youtube: "",
   },
-  CONTACT_EMAIL: "", // optional, e.g. "hello@yourdomain.com"
+  CONTACT_EMAIL: "", // optional footer link, e.g. "hello@yourdomain.com"
+
+  // Shown on the co-host / sponsor form. Leave empty to hide that line.
+  PARTNER_EMAIL: "soojinmedia@gmail.com",
 };

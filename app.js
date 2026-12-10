@@ -36,6 +36,13 @@ if (cfg.CONTACT_EMAIL) {
 }
 if (!socials.children.length) socials.remove();
 
+const partnerLine = document.querySelector("[data-partner-email-line]");
+if (cfg.PARTNER_EMAIL) {
+  const a = partnerLine.querySelector("[data-partner-email]");
+  a.href = `mailto:${cfg.PARTNER_EMAIL}`;
+  a.textContent = cfg.PARTNER_EMAIL;
+} else partnerLine.remove();
+
 // ── simple hash router: #attend, #partner (link straight to these from videos) ──
 const views = {
   choose: document.getElementById("view-choose"),

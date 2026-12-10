@@ -218,3 +218,4 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 @media (min-width: 1200px) {
   body:not(.is-home) .grid2 { grid-template-columns: 1fr 1fr; }
 }
+.card-sub a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
