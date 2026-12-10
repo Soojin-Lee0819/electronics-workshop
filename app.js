@@ -47,6 +47,7 @@ const hero = document.querySelector(".hero");
 function show(name) {
   Object.entries(views).forEach(([k, el]) => (el.hidden = k !== name));
   hero.hidden = name !== "choose"; // big title only on the home screen
+  document.body.classList.toggle("is-home", name === "choose");
 }
 function route() {
   const h = location.hash.replace("#", "");
