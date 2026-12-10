@@ -196,3 +196,25 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .foot:empty, .foot:not(:has(*)) { display: none; }
 .socials a { color: #fff; font-weight: 500; margin: 0 8px; text-decoration: none; }
 .socials a:hover { text-decoration: underline; }
+
+/* ───── desktop form pages: photo left, form right ───── */
+.side-photo { display: none; }
+@media (min-width: 900px) {
+  body:not(.is-home) { background: var(--paper); }
+  body:not(.is-home) .mat { display: none; }
+  body:not(.is-home) .side-photo {
+    display: block; position: fixed; inset: 0 auto 0 0; width: 50vw; overflow: hidden; background: var(--bg);
+  }
+  .side-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
+  body:not(.is-home) .wrap {
+    width: 50vw; margin: 0 0 0 50vw; min-height: 100dvh; padding: 72px clamp(48px, 6vw, 96px);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  body:not(.is-home) .card { background: none; box-shadow: none; padding: 0; width: 100%; max-width: 460px; margin: 0 auto; }
+  body:not(.is-home) .card-title { font-size: 34px; }
+  body:not(.is-home) .foot { display: none; }
+  body:not(.is-home) .grid2 { grid-template-columns: 1fr; }
+}
+@media (min-width: 1200px) {
+  body:not(.is-home) .grid2 { grid-template-columns: 1fr 1fr; }
+}
