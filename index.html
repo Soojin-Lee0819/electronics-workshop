@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Electronics 101 — In-person workshops</title>
-  <meta name="claude:search" content="Sign-up site for an Electronics 101 workshop series. Visitors choose between joining the waitlist for in-person electronics workshops or applying to co-host one, then fill a short form. Green cutting-mat background, handwritten title, a taped-on photo and two large buttons." />
+  <meta name="claude:search" content="Sign-up site for an Electronics 101 workshop series. Visitors choose between joining the waitlist for in-person electronics workshops or applying to co-host one, then fill a short form. Green cutting-mat background, handwritten yellow title, a stack of three taped-on photos that shuffle when clicked and two large buttons." />
   <meta name="description" content="Sign up for Electronics 101 in-person workshops: learn Arduino, sensors and LEDs from zero. Brands and venues can apply to sponsor or host." />
   <meta property="og:title" content="Electronics 101 — come build with us IRL" />
   <meta property="og:description" content="Free-to-start electronics workshops. Arduino, LEDs, sensors, zero experience needed." />
@@ -14,25 +14,35 @@
 </head>
 <body>
   <div class="mat" aria-hidden="true"></div>
-  <div class="side-photo" aria-hidden="true"><img src="images/hero.jpg" alt="" /></div>
+  <div class="side-photo" aria-hidden="true"><img src="images/workshop-1.jpg" alt="" /></div>
 
   <main class="wrap">
     <header class="hero">
       <p class="pill"><span class="led led-red"></span> In-person workshops · <span data-city>New York City</span></p>
-      <h1 class="title">
-        <span class="title-top">Electronics</span>
-        <span class="title-num">101</span>
-        <svg class="swoosh" viewBox="0 0 220 40" aria-hidden="true"><path d="M8 14 C 70 4, 150 4, 212 12 M 22 26 C 80 18, 140 18, 196 24 M 44 35 C 90 30, 130 30, 170 34" /></svg>
-      </h1>
+      <h1 class="title"><img src="images/title.png" alt="Electronics 101" width="901" height="653" /></h1>
       <p class="tagline" data-tagline>Learn electronics with zero experience! Come build with us IRL!</p>
     </header>
 
     <!-- ───── Home: photo + two buttons ───── -->
     <section id="view-choose" class="view home" aria-label="Choose how to join">
-      <figure class="photo">
-        <img src="images/hero.jpg" alt="The two Electronics 101 hosts at a table covered in Arduino boards, breadboards and jumper wires" width="1200" height="1633" />
-        <span class="tape" aria-hidden="true"></span>
-      </figure>
+      <div class="photos" role="button" tabindex="0" aria-label="Show the next photo">
+        <figure class="photo" data-pos="0">
+          <img src="images/workshop-1.jpg" alt="The two Electronics 101 hosts smiling at the camera, one holding up a strip of resistors over a table of Arduino parts" width="1000" height="1779" />
+          <span class="tape" aria-hidden="true"></span>
+          <figcaption>build cool projects</figcaption>
+        </figure>
+        <figure class="photo" data-pos="1">
+          <img src="images/workshop-2.jpg" alt="The hosts wiring up jumper cables next to an Arduino board and breadboard" width="1000" height="1773" />
+          <span class="tape" aria-hidden="true"></span>
+          <figcaption>learn the basics</figcaption>
+        </figure>
+        <figure class="photo photo-hero" data-pos="2">
+          <img src="images/hero.jpg" alt="The two Electronics 101 hosts at a table covered in Arduino boards, breadboards and jumper wires" width="1200" height="1633" />
+          <span class="tape" aria-hidden="true"></span>
+          <figcaption>pick up a new lifelong skill</figcaption>
+        </figure>
+        <span class="photos-hint" aria-hidden="true">tap to shuffle ↻</span>
+      </div>
       <div class="choices">
         <a class="choice" href="#attend">
           <span class="choice-body">

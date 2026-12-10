@@ -31,11 +31,26 @@ const SOURCE = (params.get("src") || params.get("utm_source") || "").slice(0, 10
 if (cfg.CITY) document.querySelectorAll("[data-city]").forEach((el) => (el.textContent = cfg.CITY));
 if (cfg.TAGLINE) document.querySelector("[data-tagline]").textContent = cfg.TAGLINE;
 const socials = document.getElementById("socials");
-const socialLinks = Object.entries(cfg.SOCIALS || {}).filter(([, url]) => /^https:\/\//.test(url || ""));
+const ICONS = {
+  instagram: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+};
+const socialLinks = Object.entries(cfg.SOCIALS || {})
+  .flatMap(([name, urls]) => [].concat(urls || []).map((url) => [name, url]))
+  .filter(([, url]) => /^https:\/\//.test(url || ""));
 socialLinks.forEach(([name, url]) => {
   const a = document.createElement("a");
   a.href = url; a.target = "_blank"; a.rel = "noopener";
-  a.textContent = name[0].toUpperCase() + name.slice(1);
+  const site = name[0].toUpperCase() + name.slice(1);
+  // icon + "@handle" so several accounts on one site are told apart
+  const handle = new URL(url).pathname.split("/").filter(Boolean)[0];
+  if (ICONS[name]) {
+    a.insertAdjacentHTML("beforeend", ICONS[name]);
+    a.append(handle ? `@${handle.replace(/^@/, "")}` : site);
+    a.setAttribute("aria-label", handle ? `${site} @${handle.replace(/^@/, "")}` : site);
+    a.classList.add("social-icon");
+  } else {
+    a.textContent = handle ? `${site} @${handle.replace(/^@/, "")}` : site;
+  }
   socials.append(a);
 });
 if (cfg.CONTACT_EMAIL) {
@@ -241,5 +256,30 @@ partnerForm.addEventListener("submit", (e) => {
     );
   });
 });
+
+// ───── photo stack: click / tap / Enter to shuffle ─────
+const stack = document.querySelector(".photos");
+if (stack) {
+  const cards = [...stack.querySelectorAll(".photo")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let busy = false;
+  const shuffle = () => {
+    if (busy) return;
+    busy = true;
+    const front = cards.find((c) => c.dataset.pos === "0");
+    const advance = () => {
+      cards.forEach((c) => { c.dataset.pos = String((Number(c.dataset.pos) + cards.length - 1) % cards.length); });
+      front.classList.remove("is-leaving");
+      busy = false;
+    };
+    if (reduce) return advance();
+    front.classList.add("is-leaving");
+    setTimeout(advance, 280);
+  };
+  stack.addEventListener("click", shuffle);
+  stack.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shuffle(); }
+  });
+}
 
 if (DEMO) console.info("Electronics 101: running in demo mode — add Supabase keys in config.js to save sign-ups.");

@@ -21,7 +21,10 @@ window.SITE_CONFIG = {
   // Shown in the footer. Leave a value empty to hide that link.
   SOCIALS: {
     tiktok: "",      // e.g. "https://www.tiktok.com/@yourhandle"
-    instagram: "",   // e.g. "https://www.instagram.com/yourhandle"
+    instagram: [     // one link or a list, e.g. "https://www.instagram.com/yourhandle"
+      "https://www.instagram.com/genzbestie/",
+      "https://www.instagram.com/soojintech/",
+    ],
     youtube: "",
   },
   CONTACT_EMAIL: "", // optional footer link, e.g. "hello@yourdomain.com"
