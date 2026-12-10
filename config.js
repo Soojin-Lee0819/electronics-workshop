@@ -8,7 +8,7 @@ window.SITE_CONFIG = {
   // ── Where sign-ups go. Fill in ONE of these. ──
   // Google Sheet (recommended, free): paste your Apps Script web-app URL.
   // Setup: google-sheets/SETUP.md
-  GOOGLE_SCRIPT_URL: "",
+  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwNLv1C-bYUAG1C0S1cAM3cEcXg8NXZZzxORLYRzC5XqSn8no0XjBZ9Obs_ybHBo75pbg/exec",
 
   // Or Supabase (optional alternative): see README → "Option B".
   SUPABASE_URL: "",
