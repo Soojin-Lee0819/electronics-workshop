@@ -21,6 +21,10 @@ const TABS = {
   },
 };
 
+// The "Electronics 101 sign-ups" sheet. Works whether this script was opened
+// from the sheet (Extensions → Apps Script) or created separately.
+const SHEET_ID = '1TyNPd0JgKpoEBukfuXzemYmjyiAHZNBjWiKHzsar0VA';
+
 const STATUS_OPTIONS = ['New', 'Contacted', 'In talks', 'Confirmed', 'Declined'];
 const VENUE = { yes: 'Yes', no: 'No', not_sure: 'Not sure' };
 const BUDGET = { in_kind: 'In-kind only', under_5k: 'Under $5k', '5k_15k': '$5k–$15k',
@@ -125,14 +129,27 @@ function notify(kind, subject, body, replyTo) {
   }
 }
 
+function spreadsheet() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function sheetUrl() {
-  return SpreadsheetApp.getActiveSpreadsheet().getUrl();
+  return spreadsheet().getUrl();
+}
+
+// Run this once from the editor (select testSignup ▸ Run) to check everything:
+// it adds a dummy row to each tab and sends both notification emails.
+function testSignup() {
+  const fake = function (d) { return { postData: { contents: JSON.stringify(d) } }; };
+  console.log(doPost(fake({ form: 'waitlist', name: 'Test Person', email: 'test+' + Date.now() + '@example.com', source: 'test' })).getContent());
+  console.log(doPost(fake({ form: 'partner', brand: 'Test Brand', contact_name: 'Test Contact', email: 'brand@example.com',
+    has_venue: 'yes', venue_details: 'Test loft, 40 people', budget: 'not_sure', goals: 'Just testing', source: 'test' })).getContent());
 }
 
 // ---------- helpers ----------
 function tab(key) {
   const cfg = TABS[key];
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = spreadsheet();
   let sheet = ss.getSheetByName(cfg.name);
   if (!sheet) {
     sheet = ss.insertSheet(cfg.name);

@@ -17,11 +17,11 @@ const sent = []; let quota = 100;
 const ctx = {
   console,
   MailApp: { getRemainingDailyQuota: () => quota, sendEmail: (m) => { sent.push(m); quota -= m.to.split(',').length; } },
-  SpreadsheetApp: { getActiveSpreadsheet: () => ({ getUrl: () => 'https://docs.google.com/spreadsheets/d/TEST', getSheetByName: n => sheets[n], insertSheet: n => (sheets[n] = makeSheet(n)) }),
+  SpreadsheetApp: { openById: function () { return this.getActiveSpreadsheet(); }, getActiveSpreadsheet: () => ({ getUrl: () => 'https://docs.google.com/spreadsheets/d/TEST', getSheetByName: n => sheets[n], insertSheet: n => (sheets[n] = makeSheet(n)) }),
     newDataValidation: () => ({ requireValueInList(){ return this; }, build(){ return {}; } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock(){} }) },
   CacheService: { getScriptCache: () => ({ get: k => cacheStore[k], put: (k, v) => (cacheStore[k] = v) }) },
-  ContentService: { createTextOutput: (t) => ({ t, setMimeType(){ return this; } }), MimeType: { JSON: 'json' } },
+  ContentService: { createTextOutput: (t) => ({ t, getContent(){ return t; }, setMimeType(){ return this; } }), MimeType: { JSON: 'json' } },
 };
 vm.createContext(ctx); vm.runInContext(src, ctx);
 const post = (d) => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(d) } }).t);
@@ -63,4 +63,7 @@ check('waitlist email skipped when quota is low', sent.length === n);
 for (const k in cacheStore) delete cacheStore[k];
 post({ form: 'partner', brand: 'Brand B', contact_name: 'Bo', email: 'bo@b.co' });
 check('co-host email still sent with low quota', sent.length === n + 1);
+const before2 = sent.length; quota = 100; for (const k in cacheStore) delete cacheStore[k];
+ctx.testSignup();
+check('testSignup() adds rows and sends 2 emails', sent.length === before2 + 2);
 console.log(`\n${pass} passed, ${fail} failed`);
