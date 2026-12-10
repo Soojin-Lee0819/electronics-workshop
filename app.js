@@ -46,10 +46,17 @@ if (cfg.CONTACT_EMAIL) {
 if (!socials.children.length) socials.remove();
 
 const partnerLine = document.querySelector("[data-partner-email-line]");
-if (cfg.PARTNER_EMAIL) {
-  const a = partnerLine.querySelector("[data-partner-email]");
-  a.href = `mailto:${cfg.PARTNER_EMAIL}`;
-  a.textContent = cfg.PARTNER_EMAIL;
+const partnerEmails = [].concat(cfg.PARTNER_EMAILS || cfg.PARTNER_EMAIL || []).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+if (partnerEmails.length) {
+  const holder = partnerLine.querySelector("[data-partner-emails]");
+  const links = partnerEmails.map((e) => {
+    const a = document.createElement("a");
+    a.href = `mailto:${e}`;
+    a.textContent = e;
+    return a;
+  });
+  holder.replaceChildren(...links.flatMap((a, i) =>
+    i === 0 ? [a] : [i === links.length - 1 ? " and " : ", ", a]));
 } else partnerLine.remove();
 
 // ── simple hash router: #attend, #partner (link straight to these from videos) ──

@@ -26,6 +26,6 @@ window.SITE_CONFIG = {
   },
   CONTACT_EMAIL: "", // optional footer link, e.g. "hello@yourdomain.com"
 
-  // Shown on the co-host / sponsor form. Leave empty to hide that line.
-  PARTNER_EMAIL: "soojinmedia@gmail.com",
+  // Shown on the co-host / sponsor form. Leave empty ([]) to hide that line.
+  PARTNER_EMAILS: ["soojinmedia@gmail.com", "genzbestie@gmail.com"],
 };
