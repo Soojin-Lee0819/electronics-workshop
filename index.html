@@ -9,9 +9,6 @@
   <meta property="og:description" content="Free-to-start electronics workshops. Arduino, LEDs, sensors, zero experience needed." />
   <meta name="theme-color" content="#16784f" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -38,7 +35,7 @@
         <a class="choice" href="#attend">
           <span class="choice-body">
             <strong>I'm interested in attending a workshop</strong>
-            <span>Join the waitlist — takes 10 seconds</span>
+            <span>Get notified when dates drop</span>
           </span>
           <span class="choice-arrow" aria-hidden="true">→</span>
         </a>
@@ -55,8 +52,8 @@
     <!-- ───── Attend form ───── -->
     <section id="view-attend" class="card view" hidden aria-labelledby="attend-h">
       <a class="back" href="#">← Back</a>
-      <h2 id="attend-h" class="card-title">Join the waitlist 🎟️</h2>
-      <p class="card-sub">We'll email you first when workshop dates drop.</p>
+      <h2 id="attend-h" class="card-title">Stay notified 🎟️</h2>
+      <p class="card-sub">We'll email you once the workshop dates drop.</p>
 
       <form id="attend-form" novalidate>
         <div class="field">
@@ -72,7 +69,7 @@
         <div class="hp" aria-hidden="true"><label>Company website<input type="text" name="company_url" tabindex="-1" autocomplete="off" /></label></div>
 
         <p class="form-error" role="alert" hidden></p>
-        <button class="btn" type="submit"><span>Join the waitlist</span></button>
+        <button class="btn" type="submit"><span>Notify me</span></button>
         <p class="fine">We'll only email you about Electronics 101 workshops. Unsubscribe anytime.</p>
       </form>
     </section>
@@ -164,14 +161,13 @@
     <!-- ───── Success ───── -->
     <section id="view-done" class="card view done" hidden aria-live="polite">
       <div class="done-leds" aria-hidden="true"><span class="led led-red"></span><span class="led led-yellow"></span><span class="led led-green"></span></div>
-      <h2 class="card-title" id="done-title">You're on the list! 🎉</h2>
-      <p class="card-sub" id="done-body">Keep an eye on your inbox — we'll send workshop dates as soon as they're locked in.</p>
+      <h2 class="card-title" id="done-title">You're all set! 🎉</h2>
+      <p class="card-sub" id="done-body">We'll email you once the workshop dates drop.</p>
       <a class="btn btn-ghost" href="#">Back to start</a>
     </section>
 
     <footer class="foot">
       <p class="socials" id="socials"></p>
-      <p>Made with breadboards &amp; love in <span data-city>New York City</span>.</p>
     </footer>
   </main>
 

@@ -1,3 +1,10 @@
+/* self-hosted fonts (SIL Open Font License, see fonts/) */
+@font-face { font-family: "Caveat"; src: url("fonts/caveat-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 /* Electronics 101 — cutting-mat green, breadboard white, LED accents */
 [hidden] { display: none !important; }
 :root {
@@ -15,7 +22,7 @@
   --radius: 22px;
   --shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -18px rgba(6, 40, 25, .55);
   --font: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --marker: "Caveat Brush", "Comic Sans MS", cursive;
+  --marker: "Caveat", "Bradley Hand", "Segoe Print", cursive;
 }
 
 * { box-sizing: border-box; }
@@ -60,16 +67,12 @@ body {
 }
 .title {
   position: relative; margin: 0 auto; width: fit-content;
-  font-family: var(--marker); font-weight: 400; line-height: .9;
-  color: var(--ink);
-  /* white sticker outline like the video title card */
-  text-shadow:
-    3px 0 #fff, -3px 0 #fff, 0 3px #fff, 0 -3px #fff,
-    2px 2px #fff, -2px -2px #fff, 2px -2px #fff, -2px 2px #fff,
-    0 8px 18px rgba(0,0,0,.25);
+  font-family: var(--marker); font-weight: 700; line-height: .85;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0,0,0,.18);
 }
-.title-top { display: block; font-size: clamp(56px, 15vw, 88px); transform: rotate(-3deg); }
-.title-num { display: block; font-size: clamp(64px, 18vw, 104px); margin-top: 2px; }
+.title-top { display: block; font-size: clamp(66px, 18vw, 104px); transform: rotate(-4deg); }
+.title-num { display: block; font-size: clamp(72px, 20vw, 116px); color: var(--yellow); transform: rotate(2deg); margin-top: 2px; }
 .swoosh { display: block; width: clamp(150px, 40vw, 210px); margin: -6px auto 0; }
 .swoosh path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
 .tagline { max-width: 30em; margin: 14px auto 0; font-size: clamp(16px, 4.2vw, 18px); color: rgba(255,255,255,.95); }

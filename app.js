@@ -43,13 +43,15 @@ const views = {
   partner: document.getElementById("view-partner"),
   done: document.getElementById("view-done"),
 };
+const hero = document.querySelector(".hero");
 function show(name) {
   Object.entries(views).forEach(([k, el]) => (el.hidden = k !== name));
+  hero.hidden = name !== "choose"; // big title only on the home screen
 }
 function route() {
   const h = location.hash.replace("#", "");
   show(h === "attend" || h === "partner" ? h : "choose");
-  if (h === "attend" || h === "partner") views[h].scrollIntoView({ behavior: "smooth", block: "start" });
+  if (h === "attend" || h === "partner") window.scrollTo({ top: 0 });
 }
 window.addEventListener("hashchange", route);
 route();
@@ -154,10 +156,10 @@ attendForm.addEventListener("submit", (e) => {
   submit(attendForm, "attendees", row, (dupe) => {
     attendForm.reset();
     done(
-      dupe ? "You're already on the list 💚" : "You're on the list! 🎉",
+      dupe ? "You're already signed up 💚" : "You're all set! 🎉",
       dupe
-        ? "That email is already on the waitlist. We'll be in touch when workshop dates drop."
-        : "Keep an eye on your inbox — we'll email you as soon as workshop dates are set."
+        ? "That email is already signed up. We'll email you once the workshop dates drop."
+        : "We'll email you once the workshop dates drop."
     );
   });
 });
